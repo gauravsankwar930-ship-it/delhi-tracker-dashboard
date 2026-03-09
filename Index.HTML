@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delhi Tracker Dashboard</title>
+
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: #f4f6f9;
+  transition: background-color 0.3s ease;
+}
+
+body.dark-mode {
+  background: #1a1a1a;
+  color: #e0e0e0;
+}
+
+.header {
+  background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+  color: white;
+  padding: 20px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+body.dark-mode .header {
+  background: linear-gradient(135deg, #0d47a1 0%, #1a237e 100%);
+}
+
+.header-title {
+  flex: 1;
+  min-width: 250px;
+}
+
+.header-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.dark-mode-toggle {
+  background: rgba(255,255,255,0.2);
+  border: 2px solid white;
+  color: white;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 5px;
+  font-size: 14px;
+  transition: background 0.3s ease;
+}
+
+.dark-mode-toggle:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+.container {
+  width: 95%;
+  max-width: 1400px;
+  margin: auto;
+  margin-top: 20px;
+  margin-bottom: 30px;
+}
+
+.search-section {
+  margin-bottom: 25px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 250px;
+  padding: 12px 16px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+body.dark-mode .search-box {
+  background: #2a2a2a;
+  border-color: #444;
+  color: #e0e0e0;
+}
+
+.search-box:focus {
+  outline: none;
+  border-color: #1e88e5;
+  box-shadow: 0 0 8px rgba(30, 136, 229, 0.3);
+}
+
+.category-filter {
+  padding: 10px 16px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  background: white;
+  transition: border-color 0.3s ease;
+}
+
+body.dark-mode .category-filter {
+  background: #2a2a2a;
+  border-color: #444;
+  color: #e0e0e0;
+}
+
+.category-filter:focus {
+  outline: none;
+  border-color: #1e88e5;
+}
+
+.reset-btn {
+  background: #757575;
+  color: white;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.3s ease;
+}
+
+.reset-btn:hover {
+  background: #616161;
+}
+
+.stats {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.stat-card {
+  background: white;
+  padding: 15px 20px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  font-weight: bold;
+  color: #1e88e5;
+  min-width: 150px;
+}
+
+body.dark-mode .stat-card {
+  background: #2a2a2a;
+  color: #64b5f6;
+  border: 1px solid #444;
+}
+
+.category-section {
+  margin-bottom: 30px;
+}
+
+.category-header {
+  background: #1976d2;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 8px 8px 0 0;
+  font-weight: bold;
+  font-size: 16px;
+  margin-bottom: 0;
+}
+
+body.dark-mode .category-header {
+  background: #0d47a1;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  margin-bottom: 20px;
+  border-radius: 0 0 8px 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+body.dark-mode .table {
+  background: #2a2a2a;
+}
+
+.table th {
+  background: #1976d2;
+  color: white;
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+}
+
+body.dark-mode .table th {
+  background: #0d47a1;
+}
+
+.table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eee;
+}
+
+body.dark-mode .table td {
+  border-bottom-color: #444;
+  color: #e0e0e0;
+}
+
+.table tbody tr:hover {
+  background: #f5f5f5;
+}
+
+body.dark-mode .table tbody tr:hover {
+  background: #333;
+}
+
+.btn {
+  background: #43a047;
+  color: white;
+  padding: 8px 16px;
+  text-decoration: none;
+  border-radius: 5px;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+  display: inline-block;
+}
+
+.btn:hover {
+  background: #2e7d32;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.hidden {
+  display: none;
+}
+
+.no-results {
+  text-align: center;
+  padding: 40px 20px;
+  background: white;
+  border-radius: 8px;
+  color: #999;
+  margin-top: 20px;
+}
+
+body.dark-mode .no-results {
+  background: #2a2a2a;
+  color: #999;
+}
+
+.tracker-name {
+  font-weight: 500;
+  color: #1e88e5;
+}
+
+body.dark-mode .tracker-name {
+  color: #64b5f6;
+}
+
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    font-size: 22px;
+  }
+
+  .header-controls {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .container {
+    width: 98%;
+    margin-top: 15px;
+  }
+
+  .search-section {
+    flex-direction: column;
+  }
+
+  .search-box,
+  .category-filter,
+  .reset-btn {
+    width: 100%;
+  }
+
+  .table {
+    font-size: 14px;
+  }
+
+  .table th,
+  .table td {
+    padding: 8px;
+  }
+
+  .btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .stats {
+    flex-direction: column;
+  }
+
+  .stat-card {
+    width: 100%;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="header-title">🏢 Delhi Operations Tracker Dashboard</div>
+  <div class="header-controls">
+    <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="stats">
+    <div class="stat-card">📊 Total Trackers: <span id="totalCount">0</span></div>
+    <div class="stat-card">✅ Visible: <span id="visibleCount">0</span></div>
+    <div class="stat-card">🔍 Search Active: <span id="searchStatus">No</span></div>
+  </div>
+
+  <div class="search-section">
+    <input type="text" class="search-box" id="searchInput" placeholder="Search trackers by name...">
+    <select class="category-filter" id="categoryFilter">
+      <option value="">All Categories</option>
+    </select>
+    <button class="reset-btn" onclick="resetFilters()">Reset Filters</button>
+  </div>
+
+  <div id="results"></div>
+
+</div>
+
+<script>
+
+const trackers = [
+  { name: "Delhi LM Preamble", category: "Operations", url: "#" },
+  { name: "True Fill Rate Sheet", category: "Metrics", url: "#" },
+  { name: "RSTO Tracker", category: "Operations", url: "#" },
+  { name: "Reassignment || Delhi NSW & HR-NCR", category: "Operations", url: "#" },
+  { name: "South Delhi Daily Performance RCA", category: "Analytics", url: "#" },
+  { name: "Wastage Tracker - Delhi", category: "Inventory", url: "#" },
+  { name: "Regular Breads || Wrong Dump Marking", category: "Quality", url: "#" },
+  { name: "Frozen Delhi NCR RCA", category: "Analytics", url: "#" },
+  { name: "Incentive || Delhi", category: "HR", url: "#" },
+  { name: "Hourly DH | NCR", category: "Metrics", url: "#" },
+  { name: "Delhi-CPO/ DH/C2A", category: "Operations", url: "#" },
+  { name: "Self batching Report from 2nd Feb - Master", category: "Reports", url: "#" },
+  { name: "Wastage SOP V1", category: "Operations", url: "#" },
+  { name: "NCR|| CPC & LM Contact", category: "Contacts", url: "#" },
+  { name: "South Delhi PPI Solving", category: "Quality", url: "#" },
+  { name: "Store - Locality_ID", category: "Inventory", url: "#" },
+  { name: "At DS Crates Reconciliation - Delhi NCR", category: "Inventory", url: "#" },
+  { name: "South-Delhi Item Trend - Super set", category: "Analytics", url: "#" },
+  { name: "Milk incorrect dump", category: "Quality", url: "#" },
+  { name: "Rack PPI - South Delhi - Audit Plan", category: "Audit", url: "#" },
+  { name: "Store Change V3 Form", category: "Forms", url: "#" },
+  { name: "Request For FnV Indent Reduction", category: "Requests", url: "#" },
+  { name: "Request For Indent Reduction - Milk", category: "Requests", url: "#" },
+  { name: "Cold Bag Request Form", category: "Forms", url: "#" },
+  { name: "HHD || Pan India requisition form", category: "Forms", url: "#" },
+  { name: "SKU PPI + OD + PNA", category: "Analytics", url: "#" },
+  { name: "Delhi TFR FOLLOW UP", category: "Follow-up", url: "#" },
+  { name: "Open DS Variance- MTD trend", category: "Analytics", url: "#" },
+  { name: "Store Movement- SD", category: "Inventory", url: "#" },
+  { name: "STO Dispatch Packaging", category: "Logistics", url: "#" },
+  { name: "Plants and Bouquets Expiry", category: "Inventory", url: "#" },
+  { name: "Storeops Wastage - V2", category: "Inventory", url: "#" },
+  { name: "Open DS Variance RCA Sheet (T-1)", category: "Analytics", url: "#" },
+  { name: "DS Damage DOD", category: "Quality", url: "#" },
+  { name: "Expiry Audit Tasks Tracker", category: "Audit", url: "#" },
+  { name: "Frozen NCR 2.0", category: "Analytics", url: "#" },
+  { name: "SUGGESTED ROSTER: ADHERENCE", category: "HR", url: "#" },
+  { name: "Monthly Metrics", category: "Metrics", url: "#" },
+  { name: "Offer Sheet", category: "HR", url: "#" },
+  { name: "Truck Delay", category: "Logistics", url: "#" },
+  { name: "Frozen Complaints SD Zone-2", category: "Analytics", url: "#" },
+  { name: "LIVE STORE PENDENCY GRNs - Delhi", category: "Inventory", url: "#" },
+  { name: "Week 7 Incentives", category: "HR", url: "#" },
+  { name: "Inactive Rider", category: "HR", url: "#" },
+  { name: "Delhi MDND/Picker fault/false", category: "Quality", url: "#" },
+  { name: "DTS GenAI Rejection -- Gurgaon & Delhi", category: "Analytics", url: "#" },
+  { name: "Mahashivratri Audit Tracker", category: "Audit", url: "#" },
+  { name: "Fleet Kundli Dispatch & DS Arrival", category: "Logistics", url: "#" },
+  { name: "Rider Login Details DOD - NWS Delhi", category: "Contacts", url: "#" }
+];
+
+function initializeDashboard() {
+  populateCategories();
+  renderTrackers();
+  updateStats();
+}
+
+function populateCategories() {
+  const categories = [...new Set(trackers.map(t => t.category))].sort();
+  const select = document.getElementById('categoryFilter');
+  categories.forEach(cat => {
+    const option = document.createElement('option');
+    option.value = cat;
+    option.textContent = cat;
+    select.appendChild(option);
+  });
+}
+
+function renderTrackers() {
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+  const selectedCategory = document.getElementById('categoryFilter').value;
+
+  const filtered = trackers.filter(tracker => {
+    const matchesSearch = tracker.name.toLowerCase().includes(searchTerm);
+    const matchesCategory = !selectedCategory || tracker.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const resultsDiv = document.getElementById('results');
+  resultsDiv.innerHTML = '';
+
+  if (filtered.length === 0) {
+    resultsDiv.innerHTML = '<div class="no-results">📭 No trackers found. Try adjusting your filters.</div>';
+    return;
+  }
+
+  const grouped = {};
+  filtered.forEach(tracker => {
+    if (!grouped[tracker.category]) {
+      grouped[tracker.category] = [];
+    }
+    grouped[tracker.category].push(tracker);
+  });
+
+  Object.keys(grouped).sort().forEach(category => {
+    const section = document.createElement('div');
+    section.className = 'category-section';
+
+    const header = document.createElement('div');
+    header.className = 'category-header';
+    header.textContent = `📁 ${category} (${grouped[category].length})`;
+    section.appendChild(header);
+
+    const table = document.createElement('table');
+    table.className = 'table';
+    
+    const thead = document.createElement('thead');
+    thead.innerHTML = '<tr><th>Tracker Name</th><th style="width: 100px;">Access</th></tr>';
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    grouped[category].forEach(tracker => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td class="tracker-name">${tracker.name}</td>
+        <td><a class="btn" href="${tracker.url}">Open</a></td>
+      `;
+      tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    section.appendChild(table);
+    resultsDiv.appendChild(section);
+  });
+
+  updateStats();
+}
+
+function updateStats() {
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+  const selectedCategory = document.getElementById('categoryFilter').value;
+
+  const filtered = trackers.filter(tracker => {
+    const matchesSearch = tracker.name.toLowerCase().includes(searchTerm);
+    const matchesCategory = !selectedCategory || tracker.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  document.getElementById('totalCount').textContent = trackers.length;
+  document.getElementById('visibleCount').textContent = filtered.length;
+  document.getElementById('searchStatus').textContent = (searchTerm || selectedCategory) ? 'Yes' : 'No';
+}
+
+function resetFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('categoryFilter').value = '';
+  renderTrackers();
+}
+
+function toggleDarkMode() {
+  document.body.classList.toggle('dark-mode');
+  localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+  const toggle = document.querySelector('.dark-mode-toggle');
+  toggle.textContent = document.body.classList.contains('dark-mode') ? '☀️ Light Mode' : '🌙 Dark Mode';
+}
+
+// Load dark mode preference from localStorage
+if (localStorage.getItem('darkMode') === 'true') {
+  document.body.classList.add('dark-mode');
+  setTimeout(() => {
+    document.querySelector('.dark-mode-toggle').textContent = '☀️ Light Mode';
+  }, 0);
+}
+
+// Event listeners
+document.getElementById('searchInput').addEventListener('input', renderTrackers);
+document.getElementById('categoryFilter').addEventListener('change', renderTrackers);
+
+// Initialize on load
+window.addEventListener('DOMContentLoaded', initializeDashboard);
+
+</script>
+
+</body>
+</html>
